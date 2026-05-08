@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control Escolar</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- LOGIN PANEL -->
+    <div id="login-panel" class="login-panel">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </div>
+                <h1>Control Escolar</h1>
+                <p>Sistema de Calificaciones</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-usuario">Usuario</label>
+                    <input type="text" id="login-usuario" required placeholder="Ingresa tu usuario" value="profesor">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" required placeholder="Ingresa tu contraseña" value="123456">
+                </div>
+                <button type="submit" class="btn btn-primary btn-login">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                        <polyline points="10 17 15 12 10 7"/>
+                        <line x1="15" x2="3" y1="12" y2="12"/>
+                    </svg>
+                    Iniciar Sesion
+                </button>
+                <button type="button" class="btn btn-secondary btn-login" onclick="loginDirecto()" style="margin-top: 0.5rem; background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);">
+                    Entrar rapido (modo prueba)
+                </button>
+            </form>
+            <div class="login-footer">
+                <p><strong>Credenciales de prueba:</strong></p>
+                <p>Usuario: <code>profesor</code> | Contraseña: <code>123456</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP CONTENT (oculto inicialmente) -->
+    <div id="app-content" class="hidden">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Control Escolar</h1>
+                        <span>Sistema de Calificaciones</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="semester-badge" id="semester-badge" onclick="editSemester()">Cargando...</span>
+                    <button class="btn btn-logout" onclick="logout()" title="Cerrar sesion">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" x2="9" y1="12" y2="12"/>
+                        </svg>
+                        Cerrar Sesion
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/>
+                    <rect width="7" height="5" x="14" y="3" rx="1"/>
+                    <rect width="7" height="9" x="14" y="12" rx="1"/>
+                    <rect width="7" height="5" x="3" y="16" rx="1"/>
+                </svg>
+                Dashboard
+            </button>
+            <button class="tab-btn" data-tab="alumnos">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Alumnos
+            </button>
+            <button class="tab-btn" data-tab="materias">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+                Materias
+            </button>
+            <button class="tab-btn" data-tab="calificaciones">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" x2="8" y1="13" y2="13"/>
+                    <line x1="16" x2="8" y1="17" y2="17"/>
+                </svg>
+                Calificaciones
+            </button>
+            <button class="tab-btn" data-tab="reportes">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                Reportes
+            </button>
+
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="tab-content active">
+                <div class="section-header">
+                    <h2>Panel de Control</h2>
+                    <p>Resumen general del semestre</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card stat-alumnos">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-alumnos">0</span>
+                            <span class="stat-label">Alumnos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-materias">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-materias">0</span>
+                            <span class="stat-label">Materias</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-aprobados">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-aprobados">0</span>
+                            <span class="stat-label">Primera Oportunidad</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-reprobados">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" x2="12" y1="8" y2="12"/>
+                                <line x1="12" x2="12.01" y1="16" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-riesgo">0</span>
+                            <span class="stat-label">En Riesgo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card oportunidades-card">
+                        <h3>Distribucion por Oportunidad</h3>
+                        <div class="oportunidades-bars" id="oportunidades-bars"></div>
+                    </div>
+                    <div class="card promedios-card">
+                        <h3>Promedios por Materia</h3>
+                        <div class="promedios-list" id="promedios-materia"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alumnos Section -->
+            <section id="alumnos" class="tab-content">
+                <div class="section-header">
+                    <h2>Gestion de Alumnos</h2>
+                    <div class="header-buttons">
+                        <button class="btn btn-primary" onclick="openModal('modal-alumno')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" x2="12" y1="5" y2="19"/>
+                                <line x1="5" x2="19" y1="12" y2="12"/>
+                            </svg>
+                            Agregar Alumno
+                        </button>
+                        <button class="btn btn-success" onclick="document.getElementById('pdf-alumnos-input').click()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" x2="8" y1="13" y2="13"/>
+                                <line x1="16" x2="8" y1="17" y2="17"/>
+                            </svg>
+                            Agregar lista PDF
+                        </button>
+                        <button class="btn btn-success" onclick="document.getElementById('excel-alumnos-input').click()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/>
+                            </svg>
+                            Agregar lista Excel
+                        </button>
+<input type="file" id="pdf-alumnos-input" onchange="importarAlumnosDesdePDF(this.files[0])" hidden>
+                        <input type="file" id="excel-alumnos-input" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="importarAlumnosDesdeExcel(this.files[0])" hidden>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.3-4.3"/>
+                            </svg>
+                            <input type="text" id="buscar-alumno" placeholder="Buscar alumno..." onkeyup="filtrarAlumnos()">
+                        </div>
+                        <div class="table-actions">
+                            <button class="btn btn-danger btn-sm" onclick="eliminarAlumnosSeleccionados()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Quitar seleccionados
+                            </button>
+                            <button class="btn btn-secondary" onclick="ordenarAlumnos()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m3 16 4 4 4-4"/>
+                                    <path d="M7 20V4"/>
+                                    <path d="M11 4h10"/>
+                                    <path d="M11 8h7"/>
+                                    <path d="M11 12h4"/>
+                                </svg>
+                                Ordenar A-Z
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-alumnos" onchange="toggleSelectAll('alumnos')" title="Seleccionar todos"></th>
+                                    <th>Numero de Lista</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Matricula</th>
+                                    <th>Carrera</th>
+                                    <th>Materias Inscritas</th>
+                                    <th>Promedio General</th>
+                                    <th>Oportunidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-alumnos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Materias Section -->
+            <section id="materias" class="tab-content">
+                <div class="section-header">
+                    <h2>Gestion de Materias y Ponderaciones</h2>
+                    <button class="btn btn-primary" onclick="openModal('modal-materia')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" x2="12" y1="5" y2="19"/>
+                            <line x1="5" x2="19" y1="12" y2="12"/>
+                        </svg>
+                        Agregar Materia
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <button class="btn btn-danger btn-sm" onclick="eliminarMateriasSeleccionadas()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Quitar seleccionadas
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-materias" onchange="toggleSelectAll('materias')" title="Seleccionar todas"></th>
+                                    <th>Nombre de la Materia</th>
+                                    <th>Ponderación de Materia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-materias"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calificaciones Section -->
+            <section id="calificaciones" class="tab-content">
+                <div class="section-header">
+                    <h2>Captura de Calificaciones</h2>
+                    <div class="header-buttons">
+                        <button class="btn btn-primary" onclick="openModal('modal-calificacion')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" x2="12" y1="5" y2="19"/>
+                                <line x1="5" x2="19" y1="12" y2="12"/>
+                            </svg>
+                            Nueva Calificacion
+                        </button>
+                        <button class="btn btn-success" onclick="calcularTodoSemestre()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            Calcular Todo el Semestre
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>Filtrar por Materia:</label>
+                        <select id="filtro-materia" onchange="filtrarCalificaciones()">
+                            <option value="">Todas las materias</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Filtrar por Oportunidad:</label>
+                        <select id="filtro-oportunidad" onchange="filtrarCalificaciones()">
+                            <option value="">Todas</option>
+                            <option value="Primera">Primera Oportunidad</option>
+                            <option value="Segunda">Segunda Oportunidad</option>
+                            <option value="Tercera">Tercera Oportunidad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <button class="btn btn-danger btn-sm" onclick="eliminarCalificacionesSeleccionadas()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Quitar seleccionadas
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-calificaciones" onchange="toggleSelectAll('calificaciones')" title="Seleccionar todas"></th>
+                                    <th>Alumno</th>
+                                    <th>Materia</th>
+                                    <th>Tareas</th>
+                                    <th>1er Examen</th>
+                                    <th>2do Examen</th>
+                                    <th>Promedio</th>
+                                    <th>Oportunidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-calificaciones"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reportes Section -->
+            <section id="reportes" class="tab-content">
+                <div class="section-header">
+                    <h2>Generacion de Reportes</h2>
+                    <p>Descarga reportes en PDF o Excel</p>
+                </div>
+
+                <div class="reportes-grid">
+                    <div class="reporte-card">
+                        <div class="reporte-icon pdf">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <h3>Reporte General PDF</h3>
+                        <p>Todas las calificaciones del semestre con promedios y oportunidades</p>
+                        <button class="btn btn-primary" onclick="exportarPDFGeneral()">Descargar PDF</button>
+                    </div>
+
+                    <div class="reporte-card">
+                        <div class="reporte-icon excel">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/>
+                            </svg>
+                        </div>
+                        <h3>Reporte General Excel</h3>
+                        <p>Exporta todas las calificaciones a Excel para edicion</p>
+                        <button class="btn btn-success" onclick="exportarExcelGeneral()">Descargar Excel</button>
+                    </div>
+
+                    <div class="reporte-card">
+                        <div class="reporte-icon materia">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                            </svg>
+                        </div>
+                        <h3>Reporte por Materia</h3>
+                        <p>Genera reporte de una materia especifica</p>
+                        <select id="materia-reporte" class="select-reporte">
+                            <option value="">Seleccionar materia...</option>
+                        </select>
+                        <div class="btn-group">
+                            <button class="btn btn-primary btn-sm" onclick="exportarPDFMateria()">PDF</button>
+                            <button class="btn btn-success btn-sm" onclick="exportarExcelMateria()">Excel</button>
+                            <button class="btn btn-secondary btn-sm" onclick="exportarWordMateria()">Word</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <!-- Modal Alumno -->
+    <div class="modal-overlay" id="modal-alumno">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-alumno-titulo">Agregar Alumno</h3>
+                <button class="modal-close" onclick="closeModal('modal-alumno')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-alumno" onsubmit="saveAlumno(event)">
+                    <input type="hidden" id="alumno-id">
+                    <div class="form-group">
+                        <label for="alumno-numero-lista">Numero de Lista</label>
+                        <input type="number" id="alumno-numero-lista" required placeholder="Ej: 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="alumno-nombre">Nombre Completo</label>
+                        <input type="text" id="alumno-nombre" required placeholder="Ingresa el nombre completo del alumno">
+                    </div>
+                    <div class="form-group">
+                        <label for="alumno-matricula">Matricula</label>
+                        <input type="text" id="alumno-matricula" required placeholder="Ej: A001">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-alumno')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Materia -->
+    <div class="modal-overlay" id="modal-materia">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="modal-materia-titulo">Agregar Materia</h3>
+                <button class="modal-close" onclick="closeModal('modal-materia')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-materia" onsubmit="guardarMateria(event)">
+                    <input type="hidden" id="materia-id">
+                    <div class="form-group">
+                        <label for="materia-nombre">Nombre de la Materia</label>
+                        <input type="text" id="materia-nombre" required placeholder="Ej: Matematicas I">
+                    </div>
+                    
+                    <div class="criterios-section">
+                        <div class="criterios-header">
+                            <h4>Criterios de Evaluacion</h4>
+                            <button type="button" class="btn btn-success btn-sm" onclick="agregarCriterioMateria()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" x2="12" y1="5" y2="19"/>
+                                    <line x1="5" x2="19" y1="12" y2="12"/>
+                                </svg>
+                                Agregar Criterio
+                            </button>
+                        </div>
+                        <div id="criterios-container"></div>
+                        <div class="ponderacion-total">
+                            <span>Total Ponderacion:</span>
+                            <span class="ponderacion-valor" id="ponderacion-total-valor">0%</span>
+                        </div>
+                        <p class="ponderacion-aviso" id="ponderacion-aviso">La suma de los porcentajes debe ser exactamente 100%</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-materia')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Materia</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Calificacion -->
+    <div class="modal-overlay" id="modal-calificacion">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="modal-calificacion-titulo">Capturar Calificacion</h3>
+                <button class="modal-close" onclick="closeModal('modal-calificacion')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-calificacion" onsubmit="guardarCalificacion(event)">
+                    <input type="hidden" id="calificacion-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calif-alumno">Alumno</label>
+                            <select id="calif-alumno" required>
+                                <option value="">Seleccionar alumno...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="calif-materia">Materia</label>
+                            <select id="calif-materia" required onchange="cargarCriteriosCalificacion()">
+                                <option value="">Seleccionar materia...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="calificaciones-section" id="calificaciones-inputs">
+                        <p class="info-text">Seleccione una materia para ver los criterios de evaluacion</p>
+                    </div>
+
+                    <div class="resultado-preview" id="resultado-preview" style="display: none;">
+                        <div class="preview-item">
+                            <span>Promedio Calculado:</span>
+                            <span class="preview-value" id="preview-promedio">0.00</span>
+                        </div>
+                        <div class="preview-item">
+                            <span>Oportunidad:</span>
+                            <span class="preview-badge" id="preview-oportunidad">-</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-calificacion')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Calificacion</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+<script src="JS/fix-login.js"></script>     
+<script src="JS/app.js"></script>             
+
+</body>
+</html>
